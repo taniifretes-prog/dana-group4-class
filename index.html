@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DANA – Group 4 · Working Together: Quality, Audits & Results</title>
+<style>
+  :root{
+    --blue:#1a5276; --blue-l:#d6eaf8; --green:#1e8449; --green-l:#d5f5e3;
+    --red:#c0392b; --red-l:#fadbd8; --orange:#ca6f1e; --orange-l:#fdebd0;
+    --grey:#f4f6f7; --dark:#212f3c;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:'Segoe UI',Arial,sans-serif; background:#eef2f5; color:var(--dark); line-height:1.55;}
+  header{background:linear-gradient(135deg,#1a5276,#2e86c1); color:#fff; padding:24px 20px; text-align:center;}
+  header h1{font-size:1.6em;}
+  header p{opacity:.9; margin-top:6px;}
+  nav{display:flex; flex-wrap:wrap; justify-content:center; gap:6px; background:#fff; padding:10px; position:sticky; top:0; z-index:10; box-shadow:0 2px 6px rgba(0,0,0,.12);}
+  nav button{border:none; background:var(--grey); padding:8px 14px; border-radius:20px; cursor:pointer; font-size:.9em; font-weight:600; color:var(--dark);}
+  nav button.active{background:var(--blue); color:#fff;}
+  main{max-width:880px; margin:0 auto; padding:20px;}
+  section{display:none; background:#fff; border-radius:12px; padding:24px; box-shadow:0 2px 8px rgba(0,0,0,.08); animation:fade .3s;}
+  section.visible{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+  h2{color:var(--blue); margin-bottom:4px;}
+  .time{display:inline-block; background:var(--orange-l); color:var(--orange); font-size:.8em; font-weight:700; padding:2px 10px; border-radius:12px; margin-bottom:14px;}
+  .box{background:var(--grey); border-left:4px solid var(--blue); padding:14px 16px; border-radius:0 8px 8px 0; margin:14px 0;}
+  .card{background:var(--blue-l); border-radius:10px; padding:14px 16px; margin:10px 0;}
+  .card b{color:var(--blue);}
+  button.action{background:var(--blue); color:#fff; border:none; padding:8px 16px; border-radius:8px; cursor:pointer; font-weight:600; margin-top:8px;}
+  button.action:hover{background:#154360;}
+  .reveal{display:none; margin-top:10px; background:var(--green-l); padding:10px 14px; border-radius:8px;}
+  .reveal.shown{display:block;}
+  .opt{display:block; width:100%; text-align:left; margin:6px 0; padding:10px 14px; border-radius:8px; border:2px solid #d5dbdb; background:#fff; cursor:pointer; font-size:1em;}
+  .opt:hover{border-color:var(--blue);}
+  .opt.correct{background:var(--green-l); border-color:var(--green);}
+  .opt.wrong{background:var(--red-l); border-color:var(--red);}
+  .gap input, .gap select{padding:6px 10px; border:2px solid #d5dbdb; border-radius:6px; font-size:1em; margin:0 4px;}
+  .gap input.ok, .gap select.ok{border-color:var(--green); background:var(--green-l);}
+  .gap input.no, .gap select.no{border-color:var(--red); background:var(--red-l);}
+  .match-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:14px 0;}
+  .match-item{padding:12px; border-radius:8px; border:2px solid #d5dbdb; background:#fff; cursor:pointer; text-align:center; font-weight:600;}
+  .match-item.sel{border-color:var(--orange); background:var(--orange-l);}
+  .match-item.done{border-color:var(--green); background:var(--green-l); cursor:default;}
+  .match-item.shake{animation:shake .3s;}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+  table{width:100%; border-collapse:collapse; margin:12px 0;}
+  th,td{border:1px solid #d5dbdb; padding:8px 10px; text-align:left;}
+  th{background:var(--blue-l); color:var(--blue);}
+  .tag{display:inline-block; font-size:.75em; font-weight:700; padding:2px 8px; border-radius:10px; margin-right:6px;}
+  .tag.g{background:var(--green-l); color:var(--green);}
+  .tag.b{background:var(--blue-l); color:var(--blue);}
+  .tag.o{background:var(--orange-l); color:var(--orange);}
+  .score{font-size:1.2em; font-weight:700; color:var(--blue); margin-top:14px;}
+  .transcript{display:none; background:#fdfefe; border:1px dashed #aab7b8; padding:16px; border-radius:8px; margin-top:10px; font-size:.95em;}
+  .transcript.shown{display:block;}
+  .transcript p{margin:6px 0;}
+  .role{border-radius:10px; padding:14px; margin:10px 0; border:2px solid;}
+  .nextprev{display:flex; justify-content:space-between; margin-top:20px;}
+  footer{text-align:center; padding:18px; color:#7b8a8b; font-size:.85em;}
+  svg text{font-family:'Segoe UI',Arial,sans-serif;}
+  .say{background:#fff; border:2px solid var(--blue); color:var(--blue); border-radius:50%; width:34px; height:34px; cursor:pointer; font-size:1em; vertical-align:middle; margin-left:8px;}
+  .say:hover{background:var(--blue-l);}
+  .say.playing{background:var(--blue); color:#fff;}
+  .flash{perspective:1000px; cursor:pointer; margin:12px 0; min-height:170px;}
+  .flash-inner{position:relative; width:100%; min-height:170px; transition:transform .5s; transform-style:preserve-3d;}
+  .flash.flipped .flash-inner{transform:rotateY(180deg);}
+  .flash-front,.flash-back{position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:12px; padding:18px; display:flex; flex-direction:column; justify-content:center;}
+  .flash-front{background:var(--red-l); border:2px solid var(--red);}
+  .flash-front .label{font-size:.75em; font-weight:700; color:var(--red); margin-bottom:8px;}
+  .flash-front p{font-size:1.1em; font-weight:600;}
+  .flash-back{background:var(--green-l); border:2px solid var(--green); transform:rotateY(180deg);}
+  .flash-back .label{font-size:.75em; font-weight:700; color:var(--green); margin-bottom:6px;}
+  .flash-back .fix{font-weight:700; margin-bottom:6px;}
+  .flash-back .why{font-size:.92em;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Working Together: Quality, Audits &amp; Results 🚗</h1>
+  <p>DANA · Group 4 · Pre-Intermediate 2 · 60 minutes</p>
+</header>
+
+<nav id="nav">
+  <button data-s="s1" class="active">1. Warm-up</button>
+  <button data-s="s2">2. Vocabulary</button>
+  <button data-s="s3">3. Phrasal Verbs</button>
+  <button data-s="s4">4. Idioms</button>
+  <button data-s="s4b">5. Find the Mistake</button>
+  <button data-s="s5">6. Listening</button>
+  <button data-s="s6">7. Grammar</button>
+  <button data-s="s7">8. Role-play</button>
+  <button data-s="s8">9. Wrap-up Quiz</button>
+</nav>
+
+<main>
+
+<!-- ============ 1. WARM-UP ============ -->
+<section id="s1" class="visible">
+  <h2>1 · Warm-up: Review of last class</h2>
+  <span class="time">⏱ 10 min</span>
+  <div class="box">Let's see what you remember! Last class we saw: <b>downtime · corrective action · assembly line · overdue · invoice number · payment terms · quote · lead time · purchase order · supplier · negotiate</b> and phrases like <i>"It's urgent", "I'll follow up on this", "go ahead", "I'm dealing with..."</i></div>
+
+  <h3 style="color:var(--blue);">A · Quick quiz</h3>
+  <div id="warmQuiz"></div>
+  <div class="score" id="warmScore"></div>
+
+  <h3 style="color:var(--blue); margin-top:18px;">B · Complete the dialogue</h3>
+  <p style="font-size:.9em; color:#7b8a8b;">A phone call between Purchasing and a supplier:</p>
+  <p class="gap"><b>Sofia:</b> Good morning! I'm calling about
+    <select data-a="purchase order"><option></option><option>purchase order</option><option>assembly line</option><option>downtime</option></select> number 4582. The
+    <select data-a="lead time"><option></option><option>payment terms</option><option>lead time</option><option>corrective action</option></select> was 30 days, but the parts haven't arrived.</p>
+  <p class="gap"><b>Supplier:</b> Let me check... I'm sorry, we had two days of
+    <select data-a="downtime"><option></option><option>downtime</option><option>quote</option><option>invoice number</option></select> at the plant because a machine on the
+    <select data-a="assembly line"><option></option><option>payment terms</option><option>purchase order</option><option>assembly line</option></select> broke.</p>
+  <p class="gap"><b>Sofia:</b> I understand, but <select data-a="it's urgent"><option></option><option>it's urgent</option><option>it's overdue payment</option><option>go ahead</option></select> — our production stops without those parts.</p>
+  <p class="gap"><b>Supplier:</b> Of course. We're taking
+    <select data-a="corrective action"><option></option><option>a quote</option><option>corrective action</option><option>payment terms</option></select> and I'm
+    <select data-a="dealing with"><option></option><option>negotiating with</option><option>following on</option><option>dealing with</option></select> it personally. The parts will ship tomorrow.</p>
+  <p class="gap"><b>Sofia:</b> Perfect. <select data-a="I'll follow up on this"><option></option><option>I'll follow up on this</option><option>I'll go ahead this</option><option>It's overdue</option></select> on Friday to confirm.</p>
+  <button class="action" onclick="checkGaps('s1')">Check answers ✓</button>
+
+  <h3 style="color:var(--blue); margin-top:18px;">C · Speak! Use the word</h3>
+  <div class="card"><b>🎲 Click and answer using the word in bold</b>
+    <p id="warmQ" style="margin-top:8px; font-size:1.1em;">Click the button to start!</p>
+    <button class="action" onclick="nextWarm()">Next question ➜</button>
+  </div>
+</section>
+
+<!-- ============ 2. VOCABULARY ============ -->
+<section id="s2">
+  <h2>2 · Vocabulary: Words that go together (Collocations)</h2>
+  <span class="time">⏱ 10 min</span>
+  <div class="box">In English, some words are best friends — they always go together. Don't learn "audit" alone, learn <b>carry out an audit</b>!</div>
+
+  <div class="card"><b>1. carry out an audit / an inspection</b> — to perform an official check or examination<br>
+  <i>"The external team <b>carries out an audit</b> every year."</i> <span class="tag o">Analia</span>
+  <button class="say" data-say="Carry out an audit. The external team carries out an audit every year.">🔊</button></div>
+  <div class="card"><b>2. meet (the) quality standards</b> — to reach the required level of quality<br>
+  <i>"This steel doesn't <b>meet our quality standards</b>, we can't use it for the axles."</i> <span class="tag g">Maria</span>
+  <button class="say" data-say="Meet quality standards. This steel doesn't meet our quality standards, we can't use it for the axles.">🔊</button></div>
+  <div class="card"><b>3. present the findings / the results</b> — to show or explain the outcome of a study, test, or investigation<br>
+  <i>"At the end of the meeting, Gonzalo <b>presented the findings</b> with a graph."</i> <span class="tag b">Gonzalo</span>
+  <button class="say" data-say="Present the findings. At the end of the meeting, Gonzalo presented the findings with a graph.">🔊</button></div>
+  <div class="card"><b>4. clear customs</b> — to pass through official border control so goods can enter a country<br>
+  <i>"The shipment from Brazil <b>cleared customs</b> yesterday."</i> <span class="tag o">Marco</span>
+  <button class="say" data-say="Clear customs. The shipment from Brazil cleared customs yesterday.">🔊</button></div>
+
+  <h3 style="margin-top:18px; color:var(--blue);">A · Match the halves</h3>
+  <p>Click one item on the left, then its partner on the right.</p>
+  <div class="match-grid" id="matchVocab"></div>
+
+  <h3 style="margin-top:18px; color:var(--blue);">B · Complete the sentences</h3>
+  <p class="gap">1. The parts arrived at the port, but they haven't <input data-a="cleared" size="8"> customs yet.</p>
+  <p class="gap">2. We need to <input data-a="carry" size="6"> out an inspection of the new supplier's factory.</p>
+  <p class="gap">3. I'm sorry, but these components don't <input data-a="meet" size="6"> our quality standards.</p>
+  <p class="gap">4. Tomorrow I will <input data-a="present" size="8"> the findings of the audit to the managers.</p>
+  <button class="action" onclick="checkGaps('s2')">Check answers ✓</button>
+</section>
+
+<!-- ============ 3. PHRASAL VERBS ============ -->
+<section id="s3">
+  <h2>3 · Phrasal Verbs</h2>
+  <span class="time">⏱ 8 min</span>
+
+  <div class="card"><b>1. follow up (on something)</b> — to check on the progress of something or take further action<br>
+  <i>"I'll <b>follow up on</b> that invoice with the supplier tomorrow."</i>
+  <button class="say" data-say="Follow up. I'll follow up on that invoice with the supplier tomorrow.">🔊</button></div>
+  <div class="card"><b>2. find out</b> — to discover information or learn a fact<br>
+  <i>"We need to <b>find out</b> why the test results were so low."</i>
+  <button class="say" data-say="Find out. We need to find out why the test results were so low.">🔊</button></div>
+  <div class="card"><b>3. sort out</b> — to solve a problem or organize something that is confused or messy<br>
+  <i>"Don't worry, Purchasing and Engineering will <b>sort out</b> the problem together."</i>
+  <button class="say" data-say="Sort out. Don't worry, Purchasing and Engineering will sort out the problem together.">🔊</button></div>
+
+  <h3 style="margin-top:18px; color:var(--blue);">Choose the correct phrasal verb</h3>
+  <div id="pvQuiz"></div>
+</section>
+
+<!-- ============ 4. IDIOMS ============ -->
+<section id="s4">
+  <h2>4 · Idioms</h2>
+  <span class="time">⏱ 5 min</span>
+
+  <div class="card"><b>💬 to be on the same page</b> — to have the same understanding or agreement about something<br>
+  <i>"Before we decide, let's make sure Purchasing, Engineering and Finance are <b>on the same page</b>."</i>
+  <button class="say" data-say="To be on the same page. Before we decide, let's make sure Purchasing, Engineering and Finance are on the same page.">🔊</button></div>
+  <div class="card"><b>✂️ to cut corners</b> — to do something in the easiest, cheapest, or fastest way, often by reducing quality or safety<br>
+  <i>"We never <b>cut corners</b> with safety parts like axles."</i>
+  <button class="say" data-say="To cut corners. We never cut corners with safety parts like axles.">🔊</button></div>
+
+  <div class="box"><b>Talk:</b> Can you think of a situation at DANA when departments were NOT on the same page? Is it ever OK to cut corners at work? Why / why not?</div>
+
+  <h3 style="color:var(--blue);">Quick check</h3>
+  <div id="idQuiz"></div>
+</section>
+
+<!-- ============ 5. FIND THE MISTAKE ============ -->
+<section id="s4b">
+  <h2>5 · Find the Mistake 🔍</h2>
+  <span class="time">⏱ 7 min</span>
+  <div class="box">Each card has a sentence with <b>one mistake</b> from today's vocabulary, phrasal verbs or idioms. First, say what the mistake is and correct it. Then <b>click the card</b> to check!</div>
+  <div id="flashCards"></div>
+  <div class="box" style="border-left-color:var(--orange);"><b>👩‍🏫 Tip:</b> Students take turns. One point for finding the mistake + one point for the correct version. Don't flip the card until they try!</div>
+</section>
+
+<!-- ============ 6. LISTENING ============ -->
+<section id="s5">
+  <h2>6 · Listening: The Supplier Meeting</h2>
+  <span class="time">⏱ 12 min</span>
+  <div class="box"><b>Situation:</b> At Dana, people from different departments meet to talk about a problem with a steel supplier for axle shafts. Listen and answer the questions.<br><br>
+  <b>Before listening:</b> What departments do you think need to be in this meeting? Why?</div>
+
+  <img src="https://i.postimg.cc/7ZVRX0jf/Chat-GPT-Image-11-jun-2026-11-44-37.png" alt="The supplier meeting at Dana" style="width:100%; max-width:560px; display:block; margin:14px auto; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,.15);">
+
+  <div class="card" style="text-align:center;">
+    <b>🎧 Listen to the meeting</b><br>
+    <div style="margin-top:8px;"><iframe width="300" height="60" src="https://vocaroo.com/embed/1afaSXaRq60Z?autoplay=0" frameborder="0" allow="autoplay" style="max-width:100%;"></iframe><br><a href="https://voca.ro/1afaSXaRq60Z" title="Grabadora de voz de Vocaroo" target="_blank">Ver en Vocaroo &gt;&gt;</a></div>
+  </div>
+
+  <button class="action" onclick="toggleTranscript()">👩‍🏫 Show / hide transcript (teacher)</button>
+  <div class="transcript" id="transcript">
+    <p><b>Karen (Quality / Purchasing):</b> Thanks for coming, everyone. As you know, last week we carried out an inspection of the steel from our new supplier, and I'm afraid the results weren't good.</p>
+    <p><b>Tom (Engineering):</b> What exactly was the problem?</p>
+    <p><b>Karen:</b> We tested fifty samples of the steel for the axle shafts. Eight of them didn't meet our quality standards — that's sixteen percent. Last year, with the old supplier, the number was only two percent.</p>
+    <p><b>Tom:</b> Sixteen percent? That's serious. Axles are safety parts — we can't cut corners here. Do we know why the quality went down?</p>
+    <p><b>Karen:</b> Not yet. I'll follow up with the supplier this week to find out what happened in their process.</p>
+    <p><b>Diego (Finance):</b> And there's another thing. Their last three invoices had mistakes, so the audit team is going to review all the payments from this year.</p>
+    <p><b>Karen:</b> Good idea. And Laura, what about the shipment that is coming from Brazil?</p>
+    <p><b>Laura (Foreign Trade):</b> It arrived at the port on Monday, but it hasn't cleared customs yet. If we reject this supplier, we need to decide quickly — storage at the port is expensive.</p>
+    <p><b>Tom:</b> OK. So, the plan: Karen follows up with the supplier, Diego prepares the numbers for the audit, and Laura waits for our decision before the shipment clears customs. Let's meet again on Friday and make sure we're all on the same page.</p>
+    <p><b>All:</b> Sounds good. / Perfect. / See you Friday.</p>
+  </div>
+
+  <h3 style="margin-top:18px; color:var(--blue);">Comprehension questions</h3>
+  <div id="listQuiz"></div>
+
+  <div class="box" style="border-left-color:var(--green);"><b>After listening (speaking):</b> Does this situation happen at DANA? Who would be in this meeting in real life? What would YOUR department do?</div>
+</section>
+
+<!-- ============ 6. GRAMMAR ============ -->
+<section id="s6">
+  <h2>7 · Grammar for Work</h2>
+  <span class="time">⏱ 12 min</span>
+
+  <h3 style="color:var(--blue);">Part A · Describing graphs and results <span class="tag b">Gonzalo</span> <span class="tag o">Marco</span></h3>
+  <div class="box">To present numbers and outcomes, use these verbs:<br>
+  📈 <b>go up / increase / rise</b> &nbsp;·&nbsp; 📉 <b>go down / decrease / fall</b> &nbsp;·&nbsp; ➡️ <b>remain stable / stay the same</b><br>
+  With numbers: <i>"Defects <b>fell from</b> 16% <b>to</b> 4%." · "Exports <b>increased by</b> 20%."</i></div>
+
+  <p><b>Look at the chart and complete the sentences:</b></p>
+  <svg viewBox="0 0 460 230" style="width:100%; max-width:460px; background:#fdfefe; border:1px solid #d5dbdb; border-radius:8px;">
+    <text x="230" y="22" text-anchor="middle" font-size="14" font-weight="bold" fill="#1a5276">Axle production – Plant 2 (thousands of units)</text>
+    <line x1="50" y1="190" x2="430" y2="190" stroke="#7b8a8b"/>
+    <line x1="50" y1="40" x2="50" y2="190" stroke="#7b8a8b"/>
+    <rect x="80"  y="130" width="50" height="60"  fill="#5dade2"/><text x="105" y="122" text-anchor="middle" font-size="12">30</text><text x="105" y="207" text-anchor="middle" font-size="12">Q1</text>
+    <rect x="170" y="90"  width="50" height="100" fill="#5dade2"/><text x="195" y="82"  text-anchor="middle" font-size="12">50</text><text x="195" y="207" text-anchor="middle" font-size="12">Q2</text>
+    <rect x="260" y="90"  width="50" height="100" fill="#5dade2"/><text x="285" y="82"  text-anchor="middle" font-size="12">50</text><text x="285" y="207" text-anchor="middle" font-size="12">Q3</text>
+    <rect x="350" y="150" width="50" height="40"  fill="#ec7063"/><text x="375" y="142" text-anchor="middle" font-size="12">20</text><text x="375" y="207" text-anchor="middle" font-size="12">Q4</text>
+  </svg>
+
+  <p class="gap" style="margin-top:12px;">1. From Q1 to Q2, production
+    <select data-a="went up"><option></option><option>went up</option><option>went down</option><option>remained stable</option></select>
+    <select data-a="from"><option></option><option>from</option><option>by</option><option>to</option></select> 30,000 to 50,000 units.</p>
+  <p class="gap">2. From Q2 to Q3, production
+    <select data-a="remained stable"><option></option><option>fell</option><option>increased</option><option>remained stable</option></select>.</p>
+  <p class="gap">3. In Q4, production
+    <select data-a="fell"><option></option><option>fell</option><option>rose</option><option>stayed the same</option></select>
+    <select data-a="by"><option></option><option>from</option><option>by</option><option>at</option></select> 30,000 units.</p>
+  <button class="action" onclick="checkGaps('s6','gA')">Check Part A ✓</button>
+
+  <h3 style="color:var(--blue); margin-top:24px;">Part B · The Passive for processes <span class="tag g">Maria</span> <span class="tag o">Analia</span></h3>
+  <div class="box">When we explain a <b>process</b>, the action is more important than the person.<br>
+  Use <b>am / is / are + past participle</b>:<br>
+  <i>"We test the materials" ➜ "The materials <b>are tested</b>."<br>
+  "Someone checks every invoice" ➜ "Every invoice <b>is checked</b>."</i></div>
+
+  <p><b>Change these sentences about Dana's processes to the passive:</b></p>
+  <div class="gap2" id="passiveEx">
+    <p class="gap">1. We inspect the steel when it arrives. ➜ The steel <input data-a="is inspected" size="14"> when it arrives.</p>
+    <p class="gap">2. The lab tests fifty samples every month. ➜ Fifty samples <input data-a="are tested" size="14"> every month.</p>
+    <p class="gap">3. The team checks all the invoices. ➜ All the invoices <input data-a="are checked" size="14"> by the team.</p>
+    <p class="gap">4. We send the report to every department. ➜ The report <input data-a="is sent" size="12"> to every department.</p>
+  </div>
+  <button class="action" onclick="checkGaps('s6','gB')">Check Part B ✓</button>
+
+  <div class="box" style="border-left-color:var(--green); margin-top:18px;"><b>Your turn (speaking):</b><br>
+  · <b>Maria:</b> Explain how the quality of the materials for the axles is checked. Use the passive!<br>
+  · <b>Analia:</b> Explain what happens when the company is audited.<br>
+  · <b>Gonzalo:</b> Describe the chart above as if you were in a presentation.<br>
+  · <b>Marco:</b> Explain what happens when a shipment is imported (use: is shipped, is inspected, clears customs...).</div>
+</section>
+
+<!-- ============ 7. ROLE-PLAY ============ -->
+<section id="s7">
+  <h2>8 · Role-play: The Decision Meeting</h2>
+  <span class="time">⏱ 12 min</span>
+  <div class="box"><b>Situation:</b> Dana must decide: <b>keep the new steel supplier or go back to the old one?</b> The new supplier is 15% cheaper, but 16% of the samples didn't meet quality standards. Each department has different priorities. Hold the meeting, share your information, and reach a decision together!</div>
+
+  <div class="role" style="border-color:var(--green); background:var(--green-l);">
+    <b>🔧 Maria – Purchasing / Quality</b><br>
+    You inspected the materials. 8 of 50 samples failed the tests. The axle shafts are safety parts. You think quality is more important than price, but you know the budget is limited. Explain HOW the materials are checked (use the passive!).
+  </div>
+  <div class="role" style="border-color:var(--blue); background:var(--blue-l);">
+    <b>📊 Gonzalo – Engineering &amp; Processes</b><br>
+    You have the test data. Present the numbers like a mini-presentation: defects went up from 2% to 16% with the new supplier. Use the chart language: "As you can see... the number of defects increased from... to..."
+  </div>
+  <div class="role" style="border-color:var(--orange); background:var(--orange-l);">
+    <b>💰 Analia – Accounts Payable</b><br>
+    The new supplier's invoices had many mistakes, and an audit is being carried out right now. Paying a new supplier abroad also costs more in bank fees. You want clean processes. Suggest waiting for the audit findings before deciding.
+  </div>
+  <div class="role" style="border-color:var(--red); background:var(--red-l);">
+    <b>🚢 Marco – Foreign Trade</b><br>
+    A big shipment from the new supplier hasn't cleared customs yet. If the company rejects it, returning it will be expensive and slow. The old supplier needs 60 days to restart deliveries. You need a decision TODAY.
+  </div>
+
+  <div class="card"><b>Useful phrases for the meeting</b><br>
+  · In my opinion... / From my department's point of view...<br>
+  · I see your point, but...<br>
+  · Are we all on the same page?<br>
+  · We can't cut corners on safety.<br>
+  · Let's follow up on this next week.<br>
+  · So, to sum up, we've decided to...</div>
+
+  <div class="box" style="border-left-color:var(--orange);"><b>👩‍🏫 If someone is absent:</b> the teacher takes their role, or one student plays two roles. With 2 students: Maria + Gonzalo's data vs. Analia + Marco's problems.</div>
+</section>
+
+<!-- ============ 8. WRAP-UP ============ -->
+<section id="s8">
+  <h2>9 · Wrap-up Quiz</h2>
+  <span class="time">⏱ 8 min</span>
+  <div class="box">Let's review everything from today. Choose the correct answer!</div>
+  <div id="wrapQuiz"></div>
+  <div class="score" id="wrapScore"></div>
+  <div class="box" style="border-left-color:var(--green); margin-top:16px;"><b>Final questions (speaking):</b><br>
+  1. Which collocation will you use this week at work?<br>
+  2. Maria: how is quality checked in your area — in one sentence?<br>
+  3. Gonzalo: production "went up by 20%" or "went up to 20%" — what's the difference?<br>
+  4. What does "we're on the same page" mean?</div>
+</section>
+
+</main>
+
+<footer>Made for DANA Group 4 · Tuesdays &amp; Thursdays 13:00–14:00</footer>
+
+<script>
+/* ---------- Navigation ---------- */
+const navBtns = document.querySelectorAll('#nav button');
+navBtns.forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('visible'));
+  navBtns.forEach(x => x.classList.remove('active'));
+  document.getElementById(b.dataset.s).classList.add('visible');
+  b.classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}));
+
+/* ---------- Warm-up ---------- */
+const warmQs = [
+  "What happens at Dana when there is DOWNTIME on the assembly line?",
+  "Tell us about a SUPPLIER you work with. What do they sell?",
+  "Have you ever had to deal with an OVERDUE invoice or delivery? What happened?",
+  "What are typical PAYMENT TERMS with your suppliers — 30, 60, 90 days?",
+  "What is something you NEGOTIATE in your job?",
+  "What is the LEAD TIME for the materials your area needs?",
+  "Tell us about something URGENT you are DEALING WITH this week.",
+  "When do you say 'GO AHEAD' at work? Give an example.",
+  "What information do you need before you accept a QUOTE?",
+  "When was the last time you said 'I'LL FOLLOW UP ON THIS'? Why?"
+];
+let wi = -1;
+function nextWarm(){
+  wi = (wi + 1) % warmQs.length;
+  document.getElementById('warmQ').textContent = "💬 " + warmQs[wi];
+}
+
+/* ---------- Text-to-speech (🔊 buttons) ---------- */
+let enVoice = null;
+function pickVoice(){
+  const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  enVoice = vs.find(v => v.lang === 'en-US') || vs.find(v => v.lang.startsWith('en')) || null;
+}
+if(window.speechSynthesis){
+  pickVoice();
+  speechSynthesis.onvoiceschanged = pickVoice;
+}
+document.querySelectorAll('.say').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if(!window.speechSynthesis){ alert('Sorry, this browser does not support speech.'); return; }
+    speechSynthesis.cancel();
+    document.querySelectorAll('.say.playing').forEach(b => b.classList.remove('playing'));
+    const u = new SpeechSynthesisUtterance(btn.dataset.say);
+    u.lang = 'en-US';
+    if(enVoice) u.voice = enVoice;
+    u.rate = 0.9;
+    btn.classList.add('playing');
+    u.onend = () => btn.classList.remove('playing');
+    u.onerror = () => btn.classList.remove('playing');
+    speechSynthesis.speak(u);
+  });
+});
+
+/* ---------- Find the Mistake flashcards ---------- */
+const mistakes = [
+  {bad:"Every year, the external team makes an audit at the plant.",
+   fix:"Every year, the external team carries out an audit at the plant.",
+   why:"In English we don't 'make' an audit — the collocation is CARRY OUT an audit (or an inspection)."},
+  {bad:"These components don't complete our quality standards.",
+   fix:"These components don't meet our quality standards.",
+   why:"'Complete' is a false friend here (cumplir ≠ complete). Standards are MET: meet the quality standards."},
+  {bad:"The shipment passed the customs two days ago.",
+   fix:"The shipment cleared customs two days ago.",
+   why:"The collocation is CLEAR CUSTOMS — and 'customs' has no 'the' in this expression."},
+  {bad:"I'll follow up in this problem next week.",
+   fix:"I'll follow up on this problem next week.",
+   why:"The preposition is ON: follow up ON something."},
+  {bad:"Don't worry, the team will find out the problem with the invoice today.",
+   fix:"Don't worry, the team will sort out the problem with the invoice today.",
+   why:"FIND OUT = discover information. To solve a problem, use SORT OUT."},
+  {bad:"Let's have a call so everyone is in the same page.",
+   fix:"Let's have a call so everyone is on the same page.",
+   why:"The idiom uses ON: to be ON the same page (estar de acuerdo)."},
+  {bad:"The supplier cut the corners to deliver faster.",
+   fix:"The supplier cut corners to deliver faster.",
+   why:"The idiom is CUT CORNERS, with no 'the'. (Sacrificar calidad para ahorrar tiempo o dinero.)"}
+];
+const fc = document.getElementById('flashCards');
+mistakes.forEach((m,i)=>{
+  const card = document.createElement('div');
+  card.className = 'flash';
+  card.innerHTML =
+    '<div class="flash-inner">' +
+      '<div class="flash-front"><div class="label">❌ CARD ' + (i+1) + ' — Find the mistake, then click to flip</div><p>"' + m.bad + '"</p></div>' +
+      '<div class="flash-back"><div class="label">✅ CORRECT VERSION</div><div class="fix">"' + m.fix + '"</div><div class="why">' + m.why + '</div></div>' +
+    '</div>';
+  card.addEventListener('click', ()=> card.classList.toggle('flipped'));
+  fc.appendChild(card);
+});
+
+/* ---------- Transcript toggle ---------- */
+function toggleTranscript(){
+  document.getElementById('transcript').classList.toggle('shown');
+}
+
+/* ---------- Matching (vocabulary) ---------- */
+const pairs = [
+  ["carry out","an audit"],
+  ["meet","quality standards"],
+  ["present","the findings"],
+  ["clear","customs"]
+];
+const left = pairs.map((p,i)=>({t:p[0], k:i}));
+const right = pairs.map((p,i)=>({t:p[1], k:i})).sort(()=>Math.random()-.5);
+const grid = document.getElementById('matchVocab');
+let sel = null;
+function makeItem(o, side){
+  const d = document.createElement('div');
+  d.className = 'match-item';
+  d.textContent = o.t;
+  d.dataset.k = o.k; d.dataset.side = side;
+  d.addEventListener('click', ()=>{
+    if(d.classList.contains('done')) return;
+    if(!sel){ sel = d; d.classList.add('sel'); return; }
+    if(sel === d){ d.classList.remove('sel'); sel = null; return; }
+    if(sel.dataset.side === d.dataset.side){ sel.classList.remove('sel'); sel = d; d.classList.add('sel'); return; }
+    if(sel.dataset.k === d.dataset.k){
+      sel.classList.remove('sel'); sel.classList.add('done'); d.classList.add('done');
+    } else {
+      d.classList.add('shake'); sel.classList.add('shake');
+      const a = sel;
+      setTimeout(()=>{ d.classList.remove('shake'); a.classList.remove('shake','sel'); }, 350);
+    }
+    sel = null;
+  });
+  return d;
+}
+for(let i=0;i<4;i++){ grid.appendChild(makeItem(left[i],'L')); grid.appendChild(makeItem(right[i],'R')); }
+
+/* ---------- Gap checking ---------- */
+function norm(s){ return s.trim().toLowerCase().replace(/\s+/g,' '); }
+function checkGaps(sectionId, part){
+  let sec = document.getElementById(sectionId);
+  let fields = sec.querySelectorAll('.gap input, .gap select');
+  if(sectionId==='s6'){
+    fields = part==='gA'
+      ? sec.querySelectorAll('p.gap select')
+      : sec.querySelectorAll('#passiveEx input');
+  }
+  fields.forEach(f=>{
+    const ok = norm(f.value) === norm(f.dataset.a);
+    f.classList.toggle('ok', ok);
+    f.classList.toggle('no', !ok && f.value.trim() !== '');
+    if(!ok && f.value.trim() === ''){ f.classList.remove('ok','no'); }
+  });
+}
+
+/* ---------- Generic MC quiz builder ---------- */
+function buildQuiz(containerId, questions, scoreId){
+  const c = document.getElementById(containerId);
+  let answered = 0, score = 0;
+  questions.forEach((q,qi)=>{
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.background = '#fdfefe';
+    card.style.border = '1px solid #d5dbdb';
+    const p = document.createElement('p');
+    p.innerHTML = '<b>' + (qi+1) + '.</b> ' + q.q;
+    card.appendChild(p);
+    let done = false;
+    q.o.forEach((opt,oi)=>{
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.textContent = opt;
+      b.addEventListener('click', ()=>{
+        if(done) return;
+        done = true; answered++;
+        if(oi === q.a){ b.classList.add('correct'); score++; }
+        else {
+          b.classList.add('wrong');
+          card.querySelectorAll('.opt')[q.a].classList.add('correct');
+        }
+        if(scoreId && answered === questions.length){
+          document.getElementById(scoreId).textContent =
+            '🏆 Score: ' + score + ' / ' + questions.length +
+            (score === questions.length ? ' — Excellent!' : score >= questions.length*0.7 ? ' — Well done!' : ' — Let\'s review together!');
+        }
+      });
+      card.appendChild(b);
+    });
+    c.appendChild(card);
+  });
+}
+
+/* ---------- Warm-up quiz (last class vocab) ---------- */
+buildQuiz('warmQuiz', [
+  {q:"The machine stopped for three hours. We had three hours of ______.", o:["lead time","downtime","overdue"], a:1},
+  {q:"The invoice is ______ — the payment date was two weeks ago.", o:["overdue","urgent terms","corrective"], a:0},
+  {q:"Before buying, we ask three suppliers for a ______ to compare prices.", o:["purchase order","quote","payment term"], a:1},
+  {q:"The ______ is 45 days: we order today, the parts arrive in 45 days.", o:["invoice number","downtime","lead time"], a:2},
+  {q:"After the audit found a problem, the team took ______.", o:["corrective action","a purchase order","payment terms"], a:0},
+  {q:"\"Can I start the project?\" — \"Yes, ______!\"", o:["go ahead","follow up","deal with"], a:0}
+], 'warmScore');
+
+/* ---------- Phrasal verbs quiz ---------- */
+buildQuiz('pvQuiz', [
+  {q:"The customer didn't receive the parts. Can you ______ the delivery?", o:["follow up on","find out","sort out of"], a:0},
+  {q:"I called the lab to ______ the results of the test.", o:["sort out","find out","follow out"], a:1},
+  {q:"There was a problem with the invoice, but Analia ______ it ______ in five minutes.", o:["found / out","followed / up","sorted / out"], a:2}
+]);
+
+/* ---------- Idioms quiz ---------- */
+buildQuiz('idQuiz', [
+  {q:"\"Let's have a quick call so everyone is ______.\"", o:["cutting corners","on the same page","clearing customs"], a:1},
+  {q:"\"The supplier used cheaper material to save time and money.\" ➜ They...", o:["cut corners","were on the same page","met the standards"], a:0}
+]);
+
+/* ---------- Listening quiz ---------- */
+buildQuiz('listQuiz', [
+  {q:"What product is the meeting about?", o:["Steel for axle shafts","Invoices from Brazil","New machines for the plant"], a:0},
+  {q:"How many samples did NOT meet the quality standards?", o:["2 of 50","8 of 50","16 of 50"], a:1},
+  {q:"What will Karen do this week?", o:["Pay the supplier","Follow up with the supplier to find out what happened","Travel to Brazil"], a:1},
+  {q:"Why is the audit team going to review the payments?", o:["The invoices had mistakes","The supplier asked for it","The payments were late"], a:0},
+  {q:"What is the problem with the shipment?", o:["It is lost","It hasn't cleared customs yet and storage is expensive","It arrived with broken parts"], a:1},
+  {q:"\"Let's make sure we're all on the same page\" means...", o:["read the same document","agree and have the same information","work in the same office"], a:1}
+]);
+
+/* ---------- Wrap-up quiz ---------- */
+buildQuiz('wrapQuiz', [
+  {q:"Every year, an external team ______ an audit at the company.", o:["makes","carries out","does up"], a:1},
+  {q:"These parts are perfect — they ______ all our quality standards.", o:["meet","find","follow"], a:0},
+  {q:"The shipment finally ______ customs after five days at the port.", o:["passed up","cleared","sorted"], a:1},
+  {q:"Production increased ______ 30,000 ______ 50,000 units.", o:["by / at","from / to","from / by"], a:1},
+  {q:"Defects fell ______ 12% last quarter. (12% = the change)", o:["by","from","to"], a:0},
+  {q:"The materials ______ before they enter the plant.", o:["are inspected","inspect","is inspected"], a:0},
+  {q:"Every invoice ______ twice by the team.", o:["are checked","is checked","checks"], a:1},
+  {q:"\"We can't ______ on safety parts\" = we can't sacrifice quality.", o:["cut corners","follow up","be on the same page"], a:0},
+  {q:"I don't know why the test failed — I'll ______ tomorrow.", o:["find out","carry out","clear out"], a:0},
+  {q:"At the end of the audit, the team will ______ the findings.", o:["present","meet","clear"], a:0}
+], 'wrapScore');
+</script>
+</body>
+</html>
